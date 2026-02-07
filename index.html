@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnergyAI - Smart Energy Recommender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-light: #0ea5e9;
+            --success: #16a34a;
+            --error: #dc2626;
+            --warning: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-elevated: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border: #475569;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        nav {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .card-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-section {
+            margin-bottom: 2.5rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .form-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .form-section-icon {
+            font-size: 1.3rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-row.three-col {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .label-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            font-weight: 400;
+        }
+
+        input[type="email"],
+        input[type="password"],
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(100, 116, 139, 0.5);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="text"]:focus,
+        input[type="tel"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .toggle-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .toggle-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-option input[type="checkbox"],
+        .toggle-option input[type="radio"] {
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .toggle-option label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .toggle-option:hover {
+            border-color: var(--primary);
+            background: rgba(2, 132, 199, 0.05);
+        }
+
+        .toggle-option input:checked + label,
+        .toggle-option input:checked {
+            color: var(--primary);
+        }
+
+        .toggle-group.radio-group {
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+
+        .postal-code-helper {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .consumption-info {
+            background: rgba(2, 132, 199, 0.08);
+            border: 1px solid rgba(2, 132, 199, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .consumption-info strong {
+            color: var(--primary);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        input[type="checkbox"] {
+            margin-top: 0.25rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin: 0;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .checkbox-label a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .checkbox-label a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert-error {
+            background: rgba(220, 38, 38, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .alert-success {
+            background: rgba(22, 163, 74, 0.15);
+            color: #86efac;
+            border: 1px solid rgba(22, 163, 74, 0.3);
+        }
+
+        .alert-info {
+            background: rgba(2, 132, 199, 0.15);
+            color: #7dd3fc;
+            border: 1px solid rgba(2, 132, 199, 0.3);
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            font-weight: bold;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            gap: 1rem;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(100, 116, 139, 0.3);
+        }
+
+        .divider-text {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .form-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .form-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .form-link a:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .verification-section {
+            display: none;
+        }
+
+        .verification-section.active {
+            display: block;
+        }
+
+        .code-input-group {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+
+        .code-input {
+            width: 100%;
+            padding: 1rem;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: 2px solid rgba(100, 116, 139, 0.3);
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.5);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .resend-code {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .resend-code a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .resend-code a:hover {
+            text-decoration: underline;
+        }
+
+        .timer {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .success-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .success-screen.active {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(22, 163, 74, 0.2);
+            border: 2px solid var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 1.5rem;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .success-text h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .success-text p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            margin-top: 1rem;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark), #01539c);
+            box-shadow: 0 10px 20px rgba(2, 132, 199, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: rgba(100, 116, 139, 0.2);
+            color: var(--text-primary);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            margin-top: 0.75rem;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(100, 116, 139, 0.3);
+            border-color: rgba(100, 116, 139, 0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .dashboard-section {
+            display: none;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+
+        .dashboard-container {
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .user-menu {
+            position: relative;
+        }
+
+        .user-btn {
+            background: rgba(100, 116, 139, 0.2);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .user-btn:hover {
+            background: rgba(100, 116, 139, 0.3);
+        }
+
+        .edit-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+        }
+
+        .edit-section h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .edit-btn, .save-btn, .cancel-btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            background: rgba(2, 132, 199, 0.2);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .edit-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .save-btn {
+            background: var(--success);
+            color: white;
+        }
+
+        .save-btn:hover {
+            opacity: 0.9;
+        }
+
+        .cancel-btn {
+            background: rgba(100, 116, 139, 0.2);
+            color: var(--text-primary);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+        }
+
+        .cancel-btn:hover {
+            background: rgba(100, 116, 139, 0.3);
+        }
+
+        .edit-form {
+            display: none;
+        }
+
+        .edit-form.active {
+            display: block;
+        }
+
+        .view-content {
+            display: block;
+        }
+
+        .view-content.hidden {
+            display: none;
+        }
+
+        .view-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .view-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .view-value {
+            color: var(--text-primary);
+        }
+
+        .file-upload {
+            border: 2px dashed rgba(2, 132, 199, 0.3);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(2, 132, 199, 0.05);
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(2, 132, 199, 0.1);
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload-text {
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .file-upload-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .uploaded-file {
+            background: rgba(22, 163, 74, 0.1);
+            border: 1px solid rgba(22, 163, 74, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .uploaded-file-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: var(--error);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .remove-file:hover {
+            color: #ff6b6b;
+        }
+
+        .postal-code-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(100, 116, 139, 0.3);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+        }
+
+        .postal-code-suggestions.show {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+            transition: background 0.3s ease;
+        }
+
+        .suggestion-item:hover {
+            background: rgba(2, 132, 199, 0.1);
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .form-group-wrapper {
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.8rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row.three-col {
+                grid-template-columns: 1fr;
+            }
+
+            .code-input-group {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .view-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">
+            <div class="logo-icon">⚡</div>
+            <span>EnergyAI</span>
+        </div>
+        <ul class="nav-links">
+            <li><a onclick="showSection('signup')">Sign Up</a></li>
+            <li><a onclick="showSection('signin')">Sign In</a></li>
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <div class="auth-wrapper">
+            <!-- Sign Up Form -->
+            <div id="signup-form" class="card">
+                <div class="card-header">
+                    <h1 class="card-title">Create Your Energy Profile</h1>
+                    <p class="card-subtitle">Fill in your details to get AI-powered energy recommendations</p>
+                </div>
+
+                <div id="signup-alert" class="alert"></div>
+
+                <form id="signup" onsubmit="handleSignup(event)">
+                    <!-- Step 1: Account & Contact -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <span class="form-section-icon">👤</span>
+                            Account & Contact
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-email">Email Address</label>
+                                <input type="email" id="signup-email" name="email" placeholder="you@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-phone">Phone Number</label>
+                                <input type="tel" id="signup-phone" name="phone" placeholder="+32 47..." required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-password">Password</label>
+                                <input type="password" id="signup-password" name="password" placeholder="At least 8 characters" minlength="8" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-confirm">Confirm Password</label>
+                                <input type="password" id="signup-confirm" name="confirm" placeholder="Confirm your password" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Location & Home -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <span class="form-section-icon">📍</span>
+                            Location & Home
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label>Region (Belgium)</label>
+                            <div class="toggle-group radio-group">
+                                <div class="toggle-option">
+                                    <input type="radio" id="region-brussels" name="region" value="brussels" required>
+                                    <label for="region-brussels">Brussels</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="radio" id="region-flanders" name="region" value="flanders">
+                                    <label for="region-flanders">Flanders</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="radio" id="region-wallonia" name="region" value="wallonia">
+                                    <label for="region-wallonia">Wallonia</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group-wrapper">
+                                <div class="form-group">
+                                    <label for="signup-postal">Postal Code</label>
+                                    <input type="text" id="signup-postal" name="postal" placeholder="e.g., 9000" maxlength="4" required>
+                                    <div class="postal-code-helper">e.g., 9000 → Ghent (auto-filled)</div>
+                                    <div class="postal-code-suggestions" id="postal-suggestions"></div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-city">City</label>
+                                <input type="text" id="signup-city" name="city" placeholder="Auto-filled from postal code" readonly>
+                            </div>
+                        </div>
+
+                        <div class="form-row full">
+                            <div class="form-group">
+                                <label for="signup-address">House Address (Optional)</label>
+                                <input type="text" id="signup-address" name="address" placeholder="Street name and number">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <label>Household Type</label>
+                            <div class="toggle-group radio-group">
+                                <div class="toggle-option">
+                                    <input type="radio" id="type-apartment" name="householdType" value="apartment" required>
+                                    <label for="type-apartment">Apartment</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="radio" id="type-terraced" name="householdType" value="terraced">
+                                    <label for="type-terraced">House (Terraced)</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="radio" id="type-semi" name="householdType" value="semi_detached">
+                                    <label for="type-semi">House (Semi-det.)</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="radio" id="type-detached" name="householdType" value="detached">
+                                    <label for="type-detached">House (Detached)</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-people">Number of People in Household</label>
+                                <input type="number" id="signup-people" name="people" placeholder="1-10" min="1" max="10" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Home Features -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <span class="form-section-icon">🏠</span>
+                            Home Features
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 1.5rem;">
+                            <div class="toggle-group">
+                                <div class="toggle-option">
+                                    <input type="checkbox" id="smart-meter" name="smartMeter">
+                                    <label for="smart-meter">Smart Meter</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="checkbox" id="solar-panels" name="solarPanels">
+                                    <label for="solar-panels">Solar Panels</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="checkbox" id="green-energy" name="greenEnergy">
+                                    <label for="green-energy">Prefer Green</label>
+                                </div>
+                                <div class="toggle-option">
+                                    <input type="checkbox" id="ev-vehicle" name="evVehicle">
+                                    <label for="ev-vehicle">EV Vehicle</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Current Usage -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <span class="form-section-icon">⚙️</span>
+                            Current Energy Usage
+                        </div>
+
+                        <div class="consumption-info">
+                            <p><strong>Average Belgian household:</strong> 3,500 kWh/year (electricity) | 2,000 m³/year (gas)</p>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-elec-kwh">Annual Electricity Consumption (kWh)</label>
+                                <input type="number" id="signup-elec-kwh" name="annualElecKwh" placeholder="e.g., 3500" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-gas-m3">Annual Gas Consumption (m³)</label>
+                                <input type="number" id="signup-gas-m3" name="annualGasM3" placeholder="e.g., 2000" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Current Contract -->
+                    <div class="form-section">
+                        <div class="form-section-title">
+                            <span class="form-section-icon">📋</span>
+                            Current Contract
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-elec-provider">Electricity Provider</label>
+                                <select id="signup-elec-provider" name="elecProvider" required>
+                                    <option value="">Select provider...</option>
+                                    <option value="engie">Engie</option>
+                                    <option value="luminus">Luminus</option>
+                                    <option value="eneco">Eneco</option>
+                                    <option value="mega">Mega</option>
+                                    <option value="total">TotalEnergies</option>
+                                    <option value="bolt">Bolt Energie</option>
+                                    <option value="octa">Octa+</option>
+                                    <option value="essent">Essent</option>
+                                    <option value="lampiris">Lampiris</option>
+                                    <option value="energie2030">Energie 2030</option>
+                                    <option value="energie_be">Energie.be</option>
+                                    <option value="frank">Frank Energie</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-gas-provider">Gas Provider</label>
+                                <select id="signup-gas-provider" name="gasProvider" required>
+                                    <option value="">Select provider...</option>
+                                    <option value="engie">Engie</option>
+                                    <option value="luminus">Luminus</option>
+                                    <option value="eneco">Eneco</option>
+                                    <option value="mega">Mega</option>
+                                    <option value="total">TotalEnergies</option>
+                                    <option value="bolt">Bolt Energie</option>
+                                    <option value="octa">Octa+</option>
+                                    <option value="essent">Essent</option>
+                                    <option value="lampiris">Lampiris</option>
+                                    <option value="energie2030">Energie 2030</option>
+                                    <option value="energie_be">Energie.be</option>
+                                    <option value="frank">Frank Energie</option>
+                                    <option value="no_gas">I don't have gas</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-contract-name">Contract Name/Plan</label>
+                                <input type="text" id="signup-contract-name" name="contractName" placeholder="e.g., Smart Flex Pro">
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-contract-type">Contract Type</label>
+                                <select id="signup-contract-type" name="contractType" required>
+                                    <option value="">Select type...</option>
+                                    <option value="fixed">Fixed</option>
+                                    <option value="variable">Variable</option>
+                                    <option value="dynamic">Dynamic</option>
+                                    <option value="dont_know">I don't know</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-elec-cost">Monthly Electricity Cost (€)</label>
+                                <input type="number" id="signup-elec-cost" name="monthlyelecCost" placeholder="e.g., 150" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-gas-cost">Monthly Gas Cost (€)</label>
+                                <input type="number" id="signup-gas-cost" name="monthlyGasCost" placeholder="e.g., 80" min="0" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="signup-contract-end">Contract End Date</label>
+                                <input type="date" id="signup-contract-end" name="contractEnd" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="terms-agree" name="terms" required>
+                            <label for="terms-agree" class="checkbox-label">
+                                I agree to the Terms of Service and Privacy Policy
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <span id="signup-btn-text">Create Account & Profile</span>
+                        <span id="signup-spinner" class="spinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="form-link">
+                    Already have an account? <a onclick="showSection('signin')">Sign in</a>
+                </div>
+            </div>
+
+            <!-- Email Verification Form -->
+            <div id="verification-form" class="card verification-section">
+                <div class="card-header">
+                    <h1 class="card-title">Verify Email</h1>
+                    <p class="card-subtitle">Enter the code sent to your email</p>
+                </div>
+
+                <div id="verification-alert" class="alert"></div>
+
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem; text-align: center;">
+                    We've sent a verification code to <strong id="verification-email"></strong>
+                </p>
+
+                <form id="verification" onsubmit="handleVerification(event)">
+                    <div class="code-input-group" id="code-inputs"></div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <span id="verify-btn-text">Verify Email</span>
+                        <span id="verify-spinner" class="spinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="resend-code">
+                    Didn't receive the code? 
+                    <a onclick="handleResendCode(event)">
+                        Resend <span id="resend-timer"></span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sign In Form -->
+            <div id="signin-form" class="card" style="display: none;">
+                <div class="card-header">
+                    <h1 class="card-title">Welcome Back</h1>
+                    <p class="card-subtitle">Sign in to your EnergyAI account</p>
+                </div>
+
+                <div id="signin-alert" class="alert"></div>
+
+                <form id="signin" onsubmit="handleSignin(event)">
+                    <div class="form-group">
+                        <label for="signin-email">Email Address</label>
+                        <input type="email" id="signin-email" name="email" placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signin-password">Password</label>
+                        <input type="password" id="signin-password" name="password" placeholder="Your password" required>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0 1.5rem;">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="remember-me" name="remember">
+                            <label for="remember-me" class="checkbox-label">Remember me</label>
+                        </div>
+                        <a onclick="showSection('signin')" style="color: var(--primary); text-decoration: none; font-size: 0.875rem; cursor: pointer;">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <span id="signin-btn-text">Sign In</span>
+                        <span id="signin-spinner" class="spinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="form-link">
+                    Don't have an account? <a onclick="showSection('signup')">Create one</a>
+                </div>
+            </div>
+
+            <!-- Success Screen -->
+            <div id="success-screen" class="card success-screen">
+                <div class="success-icon">✓</div>
+                <div class="success-text">
+                    <h2>Account Verified!</h2>
+                    <p>Your email has been verified successfully. You can now access all features of EnergyAI.</p>
+                    <button type="button" class="btn btn-primary" onclick="goToDashboard()">
+                        <span>Go to Dashboard</span>
+                        <span>→</span>
+                    </button>
+                    <p style="margin-top: 1rem; font-size: 0.8rem;">Redirecting in <span id="redirect-timer">5</span>s...</p>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard-section" class="dashboard-section">
+                <div class="dashboard-container">
+                    <div class="dashboard-header">
+                        <div>
+                            <h1>Your Energy Profile</h1>
+                            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Manage your information and upload your contract</p>
+                        </div>
+                        <div class="user-menu">
+                            <button class="user-btn" onclick="handleSignout()">Sign Out</button>
+                        </div>
+                    </div>
+
+                    <!-- Personal & Contact Section -->
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="edit-section">
+                            <h2>Personal & Contact Information</h2>
+                            <button class="edit-btn" onclick="toggleEditMode('personal')">Edit</button>
+                        </div>
+
+                        <div class="view-content" id="personal-view">
+                            <div class="view-row">
+                                <span class="view-label">Email</span>
+                                <span class="view-value" id="view-email"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Phone Number</span>
+                                <span class="view-value" id="view-phone"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Region</span>
+                                <span class="view-value" id="view-region"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Postal Code</span>
+                                <span class="view-value" id="view-postal"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">City</span>
+                                <span class="view-value" id="view-city"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Address</span>
+                                <span class="view-value" id="view-address"></span>
+                            </div>
+                        </div>
+
+                        <form class="edit-form" id="personal-edit" onsubmit="handleEditSave(event, 'personal')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="edit-email" readonly style="opacity: 0.6;">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="tel" id="edit-phone">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Postal Code</label>
+                                    <input type="text" id="edit-postal" maxlength="4">
+                                </div>
+                                <div class="form-group">
+                                    <label>City</label>
+                                    <input type="text" id="edit-city" readonly style="opacity: 0.6;">
+                                </div>
+                            </div>
+
+                            <div class="form-row full">
+                                <div class="form-group">
+                                    <label>Address (Optional)</label>
+                                    <input type="text" id="edit-address">
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="save-btn">Save Changes</button>
+                                <button type="button" class="cancel-btn" onclick="toggleEditMode('personal')">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Household & Features Section -->
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="edit-section">
+                            <h2>Household & Features</h2>
+                            <button class="edit-btn" onclick="toggleEditMode('household')">Edit</button>
+                        </div>
+
+                        <div class="view-content" id="household-view">
+                            <div class="view-row">
+                                <span class="view-label">Household Type</span>
+                                <span class="view-value" id="view-householdType"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Number of People</span>
+                                <span class="view-value" id="view-people"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Smart Meter</span>
+                                <span class="view-value" id="view-smartMeter"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Solar Panels</span>
+                                <span class="view-value" id="view-solarPanels"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Green Energy Preference</span>
+                                <span class="view-value" id="view-greenEnergy"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">EV Vehicle</span>
+                                <span class="view-value" id="view-evVehicle"></span>
+                            </div>
+                        </div>
+
+                        <form class="edit-form" id="household-edit" onsubmit="handleEditSave(event, 'household')">
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <label>Household Type</label>
+                                <div class="toggle-group radio-group">
+                                    <div class="toggle-option">
+                                        <input type="radio" id="edit-apartment" name="householdType" value="apartment">
+                                        <label for="edit-apartment">Apartment</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="radio" id="edit-terraced" name="householdType" value="terraced">
+                                        <label for="edit-terraced">House (Terraced)</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="radio" id="edit-semi" name="householdType" value="semi_detached">
+                                        <label for="edit-semi">House (Semi-det.)</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="radio" id="edit-detached" name="householdType" value="detached">
+                                        <label for="edit-detached">House (Detached)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="edit-people">Number of People</label>
+                                    <input type="number" id="edit-people" min="1" max="10">
+                                </div>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 1.5rem;">
+                                <div class="toggle-group">
+                                    <div class="toggle-option">
+                                        <input type="checkbox" id="edit-smartMeter" name="smartMeter">
+                                        <label for="edit-smartMeter">Smart Meter</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="checkbox" id="edit-solarPanels" name="solarPanels">
+                                        <label for="edit-solarPanels">Solar Panels</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="checkbox" id="edit-greenEnergy" name="greenEnergy">
+                                        <label for="edit-greenEnergy">Prefer Green</label>
+                                    </div>
+                                    <div class="toggle-option">
+                                        <input type="checkbox" id="edit-evVehicle" name="evVehicle">
+                                        <label for="edit-evVehicle">EV Vehicle</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="save-btn">Save Changes</button>
+                                <button type="button" class="cancel-btn" onclick="toggleEditMode('household')">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Energy Usage Section -->
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="edit-section">
+                            <h2>Energy Usage</h2>
+                            <button class="edit-btn" onclick="toggleEditMode('usage')">Edit</button>
+                        </div>
+
+                        <div class="view-content" id="usage-view">
+                            <div class="view-row">
+                                <span class="view-label">Annual Electricity</span>
+                                <span class="view-value" id="view-annualElecKwh"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Annual Gas</span>
+                                <span class="view-value" id="view-annualGasM3"></span>
+                            </div>
+                        </div>
+
+                        <form class="edit-form" id="usage-edit" onsubmit="handleEditSave(event, 'usage')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="edit-annualElecKwh">Annual Electricity (kWh)</label>
+                                    <input type="number" id="edit-annualElecKwh" min="0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-annualGasM3">Annual Gas (m³)</label>
+                                    <input type="number" id="edit-annualGasM3" min="0">
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="save-btn">Save Changes</button>
+                                <button type="button" class="cancel-btn" onclick="toggleEditMode('usage')">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Current Contract Section -->
+                    <div class="card" style="margin-bottom: 2rem;">
+                        <div class="edit-section">
+                            <h2>Current Contract</h2>
+                            <button class="edit-btn" onclick="toggleEditMode('contract')">Edit</button>
+                        </div>
+
+                        <div class="view-content" id="contract-view">
+                            <div class="view-row">
+                                <span class="view-label">Electricity Provider</span>
+                                <span class="view-value" id="view-elecProvider"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Gas Provider</span>
+                                <span class="view-value" id="view-gasProvider"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Contract Name</span>
+                                <span class="view-value" id="view-contractName"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Contract Type</span>
+                                <span class="view-value" id="view-contractType"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Monthly Electricity Cost</span>
+                                <span class="view-value" id="view-monthlyElecCost"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Monthly Gas Cost</span>
+                                <span class="view-value" id="view-monthlyGasCost"></span>
+                            </div>
+                            <div class="view-row">
+                                <span class="view-label">Contract End Date</span>
+                                <span class="view-value" id="view-contractEnd"></span>
+                            </div>
+                        </div>
+
+                        <form class="edit-form" id="contract-edit" onsubmit="handleEditSave(event, 'contract')">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="edit-elecProvider">Electricity Provider</label>
+                                    <select id="edit-elecProvider">
+                                        <option value="engie">Engie</option>
+                                        <option value="luminus">Luminus</option>
+                                        <option value="eneco">Eneco</option>
+                                        <option value="mega">Mega</option>
+                                        <option value="total">TotalEnergies</option>
+                                        <option value="bolt">Bolt Energie</option>
+                                        <option value="octa">Octa+</option>
+                                        <option value="essent">Essent</option>
+                                        <option value="lampiris">Lampiris</option>
+                                        <option value="energie2030">Energie 2030</option>
+                                        <option value="energie_be">Energie.be</option>
+                                        <option value="frank">Frank Energie</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-gasProvider">Gas Provider</label>
+                                    <select id="edit-gasProvider">
+                                        <option value="engie">Engie</option>
+                                        <option value="luminus">Luminus</option>
+                                        <option value="eneco">Eneco</option>
+                                        <option value="mega">Mega</option>
+                                        <option value="total">TotalEnergies</option>
+                                        <option value="bolt">Bolt Energie</option>
+                                        <option value="octa">Octa+</option>
+                                        <option value="essent">Essent</option>
+                                        <option value="lampiris">Lampiris</option>
+                                        <option value="energie2030">Energie 2030</option>
+                                        <option value="energie_be">Energie.be</option>
+                                        <option value="frank">Frank Energie</option>
+                                        <option value="no_gas">I don't have gas</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="edit-contractName">Contract Name/Plan</label>
+                                    <input type="text" id="edit-contractName">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-contractType">Contract Type</label>
+                                    <select id="edit-contractType">
+                                        <option value="fixed">Fixed</option>
+                                        <option value="variable">Variable</option>
+                                        <option value="dynamic">Dynamic</option>
+                                        <option value="dont_know">I don't know</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="edit-monthlyElecCost">Monthly Electricity Cost (€)</label>
+                                    <input type="number" id="edit-monthlyElecCost" min="0" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-monthlyGasCost">Monthly Gas Cost (€)</label>
+                                    <input type="number" id="edit-monthlyGasCost" min="0" step="0.01">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="edit-contractEnd">Contract End Date</label>
+                                    <input type="date" id="edit-contractEnd">
+                                </div>
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                                <button type="submit" class="save-btn">Save Changes</button>
+                                <button type="button" class="cancel-btn" onclick="toggleEditMode('contract')">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Contract PDF Upload Section -->
+                    <div class="card">
+                        <div class="edit-section">
+                            <h2>Contract PDF (Optional)</h2>
+                        </div>
+
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                            Upload your current energy contract PDF to help our AI analyze your exact prices and conditions.
+                        </p>
+
+                        <div class="file-upload" onclick="document.getElementById('contract-pdf').click()">
+                            <input type="file" id="contract-pdf" accept=".pdf" onchange="handlePdfUpload(event)">
+                            <div class="file-upload-text">📄 Click to upload or drag and drop</div>
+                            <div class="file-upload-hint">PDF files up to 10MB</div>
+                        </div>
+
+                        <div id="uploaded-file-container" style="display: none;">
+                            <div class="uploaded-file">
+                                <div class="uploaded-file-info">
+                                    <span>📄</span>
+                                    <div>
+                                        <div id="uploaded-filename" style="font-weight: 600;"></div>
+                                        <div style="font-size: 0.75rem; color: var(--text-muted);" id="uploaded-date"></div>
+                                    </div>
+                                </div>
+                                <button type="button" class="remove-file" onclick="removePdf()">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Postal Code Database
+        const postalCodeDB = {
+            '9000': { city: 'Ghent', region: 'flanders' },
+            '9100': { city: 'Sint-Niklaa', region: 'flanders' },
+            '9200': { city: 'Dendermonde', region: 'flanders' },
+            '2000': { city: 'Antwerp', region: 'flanders' },
+            '2100': { city: 'Deurne', region: 'flanders' },
+            '8000': { city: 'Bruges', region: 'flanders' },
+            '8100': { city: 'Sint-Gillis', region: 'flanders' },
+            '3000': { city: 'Leuven', region: 'flanders' },
+            '3100': { city: 'Tienen', region: 'flanders' },
+            '1000': { city: 'Brussels', region: 'brussels' },
+            '1100': { city: 'Brussels', region: 'brussels' },
+            '1200': { city: 'Brussels', region: 'brussels' },
+            '5000': { city: 'Namur', region: 'wallonia' },
+            '5100': { city: 'Arras', region: 'wallonia' },
+            '6000': { city: 'Charleroi', region: 'wallonia' },
+            '6100': { city: 'Montignies', region: 'wallonia' },
+            '7000': { city: 'Mons', region: 'wallonia' },
+            '7100': { city: 'Frameries', region: 'wallonia' },
+            '4000': { city: 'Liege', region: 'wallonia' },
+            '4100': { city: 'Beaufays', region: 'wallonia' }
+        };
+
+        // State Management
+        let authState = {
+            currentForm: 'signup',
+            pendingEmail: '',
+            userProfile: {},
+            resendTimer: 60,
+            redirectTimer: 5,
+            isLoading: false,
+            uploadedPdf: null
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeCodeInputs();
+            setupPostalCodeAutocomplete();
+        });
+
+        // Postal Code Autocomplete
+        function setupPostalCodeAutocomplete() {
+            const postalInput = document.getElementById('signup-postal');
+            const suggestions = document.getElementById('postal-suggestions');
+            const cityInput = document.getElementById('signup-city');
+            const regionInputs = document.querySelectorAll('input[name="region"]');
+
+            postalInput.addEventListener('input', (e) => {
+                const value = e.target.value;
+                suggestions.innerHTML = '';
+                suggestions.classList.remove('show');
+
+                if (value.length > 0) {
+                    const matches = Object.keys(postalCodeDB).filter(code => code.startsWith(value));
+                    if (matches.length > 0) {
+                        suggestions.classList.add('show');
+                        matches.forEach(code => {
+                            const item = document.createElement('div');
+                            item.className = 'suggestion-item';
+                            item.innerHTML = `<strong>${code}</strong> - ${postalCodeDB[code].city}`;
+                            item.onclick = () => selectPostalCode(code);
+                            suggestions.appendChild(item);
+                        });
+                    }
+                }
+            });
+
+            function selectPostalCode(code) {
+                const data = postalCodeDB[code];
+                postalInput.value = code;
+                cityInput.value = data.city;
+                
+                // Auto-select region
+                const regionRadio = document.getElementById(`region-${data.region}`);
+                if (regionRadio) regionRadio.checked = true;
+                
+                suggestions.classList.remove('show');
+            }
+        }
+
+        // Email Verification Code Inputs
+        function initializeCodeInputs() {
+            const container = document.getElementById('code-inputs');
+            for (let i = 0; i < 6; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.maxLength = '1';
+                input.className = 'code-input';
+                input.dataset.index = i;
+                
+                input.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
+                    if (e.target.value && i < 5) {
+                        document.querySelector(`[data-index="${i + 1}"]`).focus();
+                    }
+                });
+                
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !e.target.value && i > 0) {
+                        document.querySelector(`[data-index="${i - 1}"]`).focus();
+                    }
+                });
+                
+                container.appendChild(input);
+            }
+        }
+
+        // Sign Up Handler
+        async function handleSignup(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(document.getElementById('signup'));
+            const data = Object.fromEntries(formData);
+
+            // Validate passwords
+            if (data.password !== data.confirm) {
+                showAlert('signup-alert', 'Passwords do not match', 'error');
+                return;
+            }
+
+            if (data.password.length < 8) {
+                showAlert('signup-alert', 'Password must be at least 8 characters', 'error');
+                return;
+            }
+
+            setLoading(true, 'signup-spinner', 'signup-btn-text', 'Creating profile...');
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Store profile data
+                authState.userProfile = {
+                    email: data.email,
+                    phone: data.phone,
+                    region: data.region,
+                    postal: data.postal,
+                    city: document.getElementById('signup-city').value,
+                    address: data.address,
+                    householdType: data.householdType,
+                    people: data.people,
+                    smartMeter: document.getElementById('smart-meter').checked,
+                    solarPanels: document.getElementById('solar-panels').checked,
+                    greenEnergy: document.getElementById('green-energy').checked,
+                    evVehicle: document.getElementById('ev-vehicle').checked,
+                    annualElecKwh: data.annualElecKwh,
+                    annualGasM3: data.annualGasM3,
+                    elecProvider: data.elecProvider,
+                    gasProvider: data.gasProvider,
+                    contractName: data.contractName,
+                    contractType: data.contractType,
+                    monthlyElecCost: data.monthlyelecCost,
+                    monthlyGasCost: data.monthlyGasCost,
+                    contractEnd: data.contractEnd
+                };
+
+                authState.pendingEmail = data.email;
+                
+                showAlert('signup-alert', '✓ Profile created! Check your inbox for verification email.', 'success');
+                
+                setTimeout(() => {
+                    showVerificationForm(data.email);
+                }, 1500);
+
+            } catch (error) {
+                showAlert('signup-alert', error.message || 'Failed to create account', 'error');
+            } finally {
+                setLoading(false, 'signup-spinner', 'signup-btn-text', 'Create Account & Profile');
+            }
+        }
+
+        // Sign In Handler
+        async function handleSignin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('signin-email').value;
+            const password = document.getElementById('signin-password').value;
+            
+            setLoading(true, 'signin-spinner', 'signin-btn-text', 'Signing in...');
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                
+                authState.pendingEmail = email;
+                
+                // Load sample profile for demo
+                authState.userProfile = {
+                    email: 'user@example.com',
+                    phone: '+32 471 123456',
+                    region: 'flanders',
+                    postal: '9000',
+                    city: 'Ghent',
+                    address: 'Main Street 42',
+                    householdType: 'apartment',
+                    people: '3',
+                    smartMeter: true,
+                    solarPanels: false,
+                    greenEnergy: true,
+                    evVehicle: false,
+                    annualElecKwh: '3200',
+                    annualGasM3: '1800',
+                    elecProvider: 'engie',
+                    gasProvider: 'luminus',
+                    contractName: 'Smart Flex Pro',
+                    contractType: 'variable',
+                    monthlyElecCost: '135',
+                    monthlyGasCost: '75',
+                    contractEnd: '2025-12-31'
+                };
+                
+                showAlert('signin-alert', '✓ Signed in successfully!', 'success');
+                
+                setTimeout(() => {
+                    showDashboard();
+                }, 1000);
+
+            } catch (error) {
+                showAlert('signin-alert', error.message || 'Invalid credentials', 'error');
+            } finally {
+                setLoading(false, 'signin-spinner', 'signin-btn-text', 'Sign In');
+            }
+        }
+
+        // Verification Handler
+        async function handleVerification(e) {
+            e.preventDefault();
+            
+            const codes = Array.from(document.querySelectorAll('.code-input'))
+                .map(input => input.value)
+                .join('');
+            
+            if (codes.length !== 6) {
+                showAlert('verification-alert', 'Please enter all 6 digits', 'error');
+                return;
+            }
+
+            setLoading(true, 'verify-spinner', 'verify-btn-text', 'Verifying...');
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                
+                showVerificationSuccess();
+                startRedirectTimer();
+
+            } catch (error) {
+                showAlert('verification-alert', 'Invalid verification code', 'error');
+            } finally {
+                setLoading(false, 'verify-spinner', 'verify-btn-text', 'Verify Email');
+            }
+        }
+
+        // Resend Verification Code
+        async function handleResendCode(e) {
+            e.preventDefault();
+            
+            if (authState.resendTimer > 0) return;
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                authState.resendTimer = 60;
+                showAlert('verification-alert', '✓ Code resent to your email', 'success');
+                startResendTimer();
+
+            } catch (error) {
+                showAlert('verification-alert', 'Failed to resend code', 'error');
+            }
+        }
+
+        // Dashboard Functions
+        function showDashboard() {
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('signin-form').style.display = 'none';
+            document.getElementById('verification-form').classList.remove('active');
+            document.getElementById('success-screen').classList.remove('active');
+            document.getElementById('dashboard-section').classList.add('active');
+            
+            populateDashboard();
+        }
+
+        function populateDashboard() {
+            const profile = authState.userProfile;
+            const regionMap = { 'brussels': 'Brussels', 'flanders': 'Flanders', 'wallonia': 'Wallonia' };
+            const householdMap = { 'apartment': 'Apartment', 'terraced': 'House (Terraced)', 'semi_detached': 'House (Semi-detached)', 'detached': 'House (Detached)' };
+            const contractTypeMap = { 'fixed': 'Fixed', 'variable': 'Variable', 'dynamic': 'Dynamic', 'dont_know': 'I don\'t know' };
+            const providerMap = {
+                'engie': 'Engie', 'luminus': 'Luminus', 'eneco': 'Eneco', 'mega': 'Mega',
+                'total': 'TotalEnergies', 'bolt': 'Bolt Energie', 'octa': 'Octa+', 'essent': 'Essent',
+                'lampiris': 'Lampiris', 'energie2030': 'Energie 2030', 'energie_be': 'Energie.be',
+                'frank': 'Frank Energie', 'no_gas': 'I don\'t have gas', 'other': 'Other'
+            };
+
+            // Personal & Contact
+            document.getElementById('view-email').textContent = profile.email;
+            document.getElementById('view-phone').textContent = profile.phone;
+            document.getElementById('view-region').textContent = regionMap[profile.region] || profile.region;
+            document.getElementById('view-postal').textContent = profile.postal;
+            document.getElementById('view-city').textContent = profile.city;
+            document.getElementById('view-address').textContent = profile.address || 'Not provided';
+
+            // Household
+            document.getElementById('view-householdType').textContent = householdMap[profile.householdType] || profile.householdType;
+            document.getElementById('view-people').textContent = profile.people;
+            document.getElementById('view-smartMeter').textContent = profile.smartMeter ? '✓ Yes' : '✗ No';
+            document.getElementById('view-solarPanels').textContent = profile.solarPanels ? '✓ Yes' : '✗ No';
+            document.getElementById('view-greenEnergy').textContent = profile.greenEnergy ? '✓ Preferred' : '✗ No';
+            document.getElementById('view-evVehicle').textContent = profile.evVehicle ? '✓ Yes' : '✗ No';
+
+            // Usage
+            document.getElementById('view-annualElecKwh').textContent = profile.annualElecKwh + ' kWh/year';
+            document.getElementById('view-annualGasM3').textContent = profile.annualGasM3 + ' m³/year';
+
+            // Contract
+            document.getElementById('view-elecProvider').textContent = providerMap[profile.elecProvider] || profile.elecProvider;
+            document.getElementById('view-gasProvider').textContent = providerMap[profile.gasProvider] || profile.gasProvider;
+            document.getElementById('view-contractName').textContent = profile.contractName || 'Not specified';
+            document.getElementById('view-contractType').textContent = contractTypeMap[profile.contractType] || profile.contractType;
+            document.getElementById('view-monthlyElecCost').textContent = '€ ' + parseFloat(profile.monthlyElecCost).toFixed(2);
+            document.getElementById('view-monthlyGasCost').textContent = '€ ' + parseFloat(profile.monthlyGasCost).toFixed(2);
+            document.getElementById('view-contractEnd').textContent = new Date(profile.contractEnd).toLocaleDateString('en-GB');
+        }
+
+        function toggleEditMode(section) {
+            const viewContent = document.getElementById(`${section}-view`);
+            const editForm = document.getElementById(`${section}-edit`);
+            
+            viewContent.classList.toggle('hidden');
+            editForm.classList.toggle('active');
+            
+            // Populate edit form with current data
+            if (editForm.classList.contains('active')) {
+                populateEditForm(section);
+            }
+        }
+
+        function populateEditForm(section) {
+            const profile = authState.userProfile;
+            
+            if (section === 'personal') {
+                document.getElementById('edit-email').value = profile.email;
+                document.getElementById('edit-phone').value = profile.phone;
+                document.getElementById('edit-postal').value = profile.postal;
+                document.getElementById('edit-city').value = profile.city;
+                document.getElementById('edit-address').value = profile.address || '';
+            } else if (section === 'household') {
+                document.getElementById(`edit-${profile.householdType}`).checked = true;
+                document.getElementById('edit-people').value = profile.people;
+                document.getElementById('edit-smartMeter').checked = profile.smartMeter;
+                document.getElementById('edit-solarPanels').checked = profile.solarPanels;
+                document.getElementById('edit-greenEnergy').checked = profile.greenEnergy;
+                document.getElementById('edit-evVehicle').checked = profile.evVehicle;
+            } else if (section === 'usage') {
+                document.getElementById('edit-annualElecKwh').value = profile.annualElecKwh;
+                document.getElementById('edit-annualGasM3').value = profile.annualGasM3;
+            } else if (section === 'contract') {
+                document.getElementById('edit-elecProvider').value = profile.elecProvider;
+                document.getElementById('edit-gasProvider').value = profile.gasProvider;
+                document.getElementById('edit-contractName').value = profile.contractName || '';
+                document.getElementById('edit-contractType').value = profile.contractType;
+                document.getElementById('edit-monthlyElecCost').value = profile.monthlyElecCost;
+                document.getElementById('edit-monthlyGasCost').value = profile.monthlyGasCost;
+                document.getElementById('edit-contractEnd').value = profile.contractEnd;
+            }
+        }
+
+        async function handleEditSave(e, section) {
+            e.preventDefault();
+            
+            const profile = authState.userProfile;
+            
+            if (section === 'personal') {
+                profile.phone = document.getElementById('edit-phone').value;
+                profile.postal = document.getElementById('edit-postal').value;
+                profile.city = document.getElementById('edit-city').value;
+                profile.address = document.getElementById('edit-address').value;
+            } else if (section === 'household') {
+                const householdType = document.querySelector('input[name="householdType"]:checked').value;
+                profile.householdType = householdType;
+                profile.people = document.getElementById('edit-people').value;
+                profile.smartMeter = document.getElementById('edit-smartMeter').checked;
+                profile.solarPanels = document.getElementById('edit-solarPanels').checked;
+                profile.greenEnergy = document.getElementById('edit-greenEnergy').checked;
+                profile.evVehicle = document.getElementById('edit-evVehicle').checked;
+            } else if (section === 'usage') {
+                profile.annualElecKwh = document.getElementById('edit-annualElecKwh').value;
+                profile.annualGasM3 = document.getElementById('edit-annualGasM3').value;
+            } else if (section === 'contract') {
+                profile.elecProvider = document.getElementById('edit-elecProvider').value;
+                profile.gasProvider = document.getElementById('edit-gasProvider').value;
+                profile.contractName = document.getElementById('edit-contractName').value;
+                profile.contractType = document.getElementById('edit-contractType').value;
+                profile.monthlyElecCost = document.getElementById('edit-monthlyElecCost').value;
+                profile.monthlyGasCost = document.getElementById('edit-monthlyGasCost').value;
+                profile.contractEnd = document.getElementById('edit-contractEnd').value;
+            }
+            
+            toggleEditMode(section);
+            populateDashboard();
+        }
+
+        // PDF Upload
+        function handlePdfUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.type !== 'application/pdf') {
+                    showAlert('signup-alert', 'Please upload a PDF file', 'error');
+                    return;
+                }
+                if (file.size > 10 * 1024 * 1024) {
+                    showAlert('signup-alert', 'File size must be less than 10MB', 'error');
+                    return;
+                }
+
+                authState.uploadedPdf = {
+                    name: file.name,
+                    date: new Date().toLocaleDateString('en-GB')
+                };
+
+                document.getElementById('uploaded-filename').textContent = file.name;
+                document.getElementById('uploaded-date').textContent = 'Uploaded on ' + authState.uploadedPdf.date;
+                document.getElementById('uploaded-file-container').style.display = 'block';
+            }
+        }
+
+        function removePdf() {
+            authState.uploadedPdf = null;
+            document.getElementById('contract-pdf').value = '';
+            document.getElementById('uploaded-file-container').style.display = 'none';
+        }
+
+        // UI Helpers
+        function showSection(section) {
+            document.getElementById('signup-form').style.display = section === 'signup' ? 'block' : 'none';
+            document.getElementById('signin-form').style.display = section === 'signin' ? 'block' : 'none';
+            document.getElementById('verification-form').classList.remove('active');
+            document.getElementById('success-screen').classList.remove('active');
+            document.getElementById('dashboard-section').classList.remove('active');
+        }
+
+        function showVerificationForm(email) {
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('signin-form').style.display = 'none';
+            document.getElementById('verification-email').textContent = email;
+            document.getElementById('verification-form').classList.add('active');
+            startResendTimer();
+        }
+
+        function showVerificationSuccess() {
+            document.getElementById('verification-form').classList.remove('active');
+            document.getElementById('success-screen').classList.add('active');
+        }
+
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            const iconMap = { error: '✕', success: '✓', info: 'ℹ' };
+            
+            alert.className = `alert show alert-${type}`;
+            alert.innerHTML = `
+                <div class="alert-icon">${iconMap[type]}</div>
+                <div>${message}</div>
+            `;
+        }
+
+        function setLoading(loading, spinnerId, btnTextId, text) {
+            authState.isLoading = loading;
+            document.getElementById(spinnerId).style.display = loading ? 'inline-block' : 'none';
+            if (loading) {
+                document.getElementById(btnTextId).textContent = text;
+            } else {
+                const original = btnTextId.includes('signup') ? 'Create Account & Profile' : 
+                               btnTextId.includes('signin') ? 'Sign In' : 'Verify Email';
+                document.getElementById(btnTextId).textContent = original;
+            }
+        }
+
+        function startResendTimer() {
+            authState.resendTimer = 60;
+            const resendLink = document.querySelector('.resend-code a');
+            
+            const interval = setInterval(() => {
+                authState.resendTimer--;
+                document.getElementById('resend-timer').textContent = 
+                    authState.resendTimer > 0 ? ` (${authState.resendTimer}s)` : '';
+                
+                if (authState.resendTimer <= 0) {
+                    clearInterval(interval);
+                    resendLink.style.opacity = '1';
+                }
+            }, 1000);
+            
+            resendLink.style.opacity = '0.5';
+        }
+
+        function startRedirectTimer() {
+            authState.redirectTimer = 5;
+            const interval = setInterval(() => {
+                authState.redirectTimer--;
+                document.getElementById('redirect-timer').textContent = authState.redirectTimer;
+                
+                if (authState.redirectTimer <= 0) {
+                    clearInterval(interval);
+                    goToDashboard();
+                }
+            }, 1000);
+        }
+
+        function goToDashboard() {
+            showDashboard();
+        }
+
+        function handleSignout() {
+            showSection('signup');
+            authState.userProfile = {};
+            authState.uploadedPdf = null;
+        }
+    </script>
+</body>
+</html>
